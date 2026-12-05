@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-05
+
+0.5.0 gives Time Tracker Lazurio's own App look from the design system 3.1.0,
+a quicker timer and a guide through making it the Organization's own. The
+data does not change: an Organization on 0.4.0 takes the release as a merge,
+without a migration.
+
+### For whoever uses it
+
+- **The frame of Lazurio.** A grey column with the module's stone, the App's
+  name and the Organization, the navigation with icons and who is signed in at
+  its foot, and a page head of a title, a line of state and its actions.
+  Buttons and fields are rounded rectangles with a hairline ring; the dark
+  theme is Grafit. No label is set in capitals.
+- **The timer is one bar**: what you do, the project, Start. A running timer
+  fills the deep band with its clock, the project, the note and Stop, beside
+  today's and this week's hours.
+- **Time by hand** opens in a dialog from the page head (Write by hand) with
+  the day, from and to on one row; saving closes it.
+- **Getting started** on Today for an application admin: clients and
+  projects, the first entry, colleagues. Each step ticks itself off by the
+  data, opens its page and copies a sentence for your agent.
+- **The overview** shows the total, the hours to invoice, own work and the
+  missing days in the deep band; week and month are chips, a person is one
+  select, the share of a project is a meter.
+- **Projects and clients**: a new or changed project or client opens in a
+  dialog (name, client, invoiced) instead of the forms under the tables and
+  the browser's prompt; an archived one is marked in its row.
+- **Entries** say their total and count under the title; the filters stand
+  in one row.
+- **Changes waiting to be published** are a blue bar above every page for an
+  application admin.
+
+### For whoever takes it
+
+- The design system moves from `#v2.0.0` to `#v3.1.0`. An Organization on
+  its own design system takes its release 3.1.0 (or later) first.
+- The steps live in `docs/getting-started.json`; `docs/adoption.md`
+  ("Getting started with the person") has the agent walk the person through
+  them and invent nothing.
+- `app/v3/src/ui/stone.png` is the module's stone, a Lazurio brand asset
+  outside the MIT License (`NOTICE.md`).
+- `bun run dev:demo --empty` starts the demo from the empty start.
+
 ## 0.4.0 — 2026-11-30
 
 ### For whoever runs it

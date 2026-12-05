@@ -1,4 +1,4 @@
-import { Button, Select, TextField } from "design-system/react";
+import { Button, Dialog, Select, TextField } from "design-system/react";
 import { type FormEvent, useState } from "react";
 import { changeWallTime, type Occurrence, resolveInterval } from "../../domain/interval.ts";
 import { api, newId } from "../api.ts";
@@ -7,11 +7,18 @@ import { Notice, ProjectSelect } from "./common.tsx";
 import { TimeCheck } from "./TimeCheck.tsx";
 
 /**
- * Time written by hand: a day, from, to, project and what was done. An
- * application admin may write it for another person the App already knows;
- * from inside the Environment (no person) choosing the person is required.
+ * Time written by hand in the design system's Dialog: a day, from, to,
+ * project and what was done. An application admin may write it for another
+ * person the App already knows; from inside the Environment (no person)
+ * choosing the person is required. Saving closes the dialog.
  */
-export function ManualEntry({ defaultProject }: { defaultProject: string }) {
+export function ManualEntry({
+  defaultProject,
+  onClose,
+}: {
+  defaultProject: string;
+  onClose: () => void;
+}) {
   const { session, people, today, changed, t, language } = useApp();
   const self = session.viewer.person;
   const admin = session.viewer.role === "admin";
@@ -27,7 +34,6 @@ export function ManualEntry({ defaultProject }: { defaultProject: string }) {
     toOccurrence: undefined as Occurrence | undefined,
   });
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const choices = [
     ...(self ? [{ person: self.subject, name: self.username }] : []),
@@ -40,7 +46,6 @@ export function ManualEntry({ defaultProject }: { defaultProject: string }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    setSaved(false);
     try {
       await api.addEntry({
         id: newId(),
@@ -53,103 +58,111 @@ export function ManualEntry({ defaultProject }: { defaultProject: string }) {
         ...(form.toOccurrence ? { toOccurrence: form.toOccurrence } : {}),
         note: form.note,
       });
-      setSaved(true);
-      setForm({ ...form, note: "" });
       await changed();
+      onClose();
     } catch (caught) {
       setError(errorText(t, caught));
-    } finally {
       setBusy(false);
     }
   };
 
   return (
-    <form className="ds-card tt-form tt-manual" onSubmit={(event) => void submit(event)}>
-      <div>
-        <h2 className="ds-type-title">{t.manual.title}</h2>
-        <p className="ds-type-meta">{t.manual.subtitle}</p>
-      </div>
-      {admin && (choices.length > 1 || !self) ? (
-        <Select
-          id="manual-person"
-          label={t.manual.forWhom}
-          locale={language}
-          required
-          value={form.person}
-          onChange={(e) => setForm({ ...form, person: e.target.value })}
-          {...(self ? {} : { placeholder: t.manual.choosePerson })}
-          options={choices.map((row) => ({
-            value: row.person,
-            label:
-              row.person === self?.subject ? t.manual.me : personLabel(t, row.person, row.name),
-          }))}
+    <Dialog
+      id="manual-dialog"
+      open
+      size="lg"
+      title={t.manual.title}
+      description={t.manual.subtitle}
+      onClose={onClose}
+      locale={language}
+      footer={
+        <>
+          <Button onClick={onClose}>{t.dialog.cancel}</Button>
+          <Button
+            type="submit"
+            form="manual-form"
+            variant="primary"
+            busy={busy}
+            locale={language}
+            disabled={!project || !times.ok}
+          >
+            {t.manual.save}
+          </Button>
+        </>
+      }
+    >
+      <form id="manual-form" className="tt-form" onSubmit={(event) => void submit(event)}>
+        {admin && (choices.length > 1 || !self) ? (
+          <Select
+            id="manual-person"
+            label={t.manual.forWhom}
+            locale={language}
+            required
+            value={form.person}
+            onChange={(e) => setForm({ ...form, person: e.target.value })}
+            {...(self ? {} : { placeholder: t.manual.choosePerson })}
+            options={choices.map((row) => ({
+              value: row.person,
+              label:
+                row.person === self?.subject ? t.manual.me : personLabel(t, row.person, row.name),
+            }))}
+          />
+        ) : null}
+        <div className="tt-row tt-row--3">
+          <TextField
+            id="manual-day"
+            type="date"
+            label={t.field.day}
+            locale={language}
+            required
+            max={today}
+            value={form.day}
+            onChange={(e) => setForm(changeWallTime(form, "day", e.target.value))}
+          />
+          <TextField
+            id="manual-from"
+            type="time"
+            label={t.field.from}
+            locale={language}
+            required
+            value={form.from}
+            onChange={(e) => setForm(changeWallTime(form, "from", e.target.value))}
+          />
+          <TextField
+            id="manual-to"
+            type="time"
+            label={t.field.to}
+            locale={language}
+            required
+            value={form.to}
+            onChange={(e) => setForm(changeWallTime(form, "to", e.target.value))}
+          />
+        </div>
+        <TimeCheck
+          id="manual"
+          result={times}
+          chosen={{ from: form.fromOccurrence, to: form.toOccurrence }}
+          onChoose={(field, value) =>
+            setForm({ ...form, [field === "from" ? "fromOccurrence" : "toOccurrence"]: value })
+          }
         />
-      ) : null}
-      <TextField
-        id="manual-day"
-        type="date"
-        label={t.field.day}
-        locale={language}
-        required
-        max={today}
-        value={form.day}
-        onChange={(e) => setForm(changeWallTime(form, "day", e.target.value))}
-      />
-      <div className="tt-row tt-row--2">
+        <ProjectSelect
+          id="manual-project"
+          value={project}
+          placeholder={t.manual.chooseProject}
+          onChange={(value) => setForm({ ...form, project: value })}
+        />
         <TextField
-          id="manual-from"
-          type="time"
-          label={t.field.from}
+          id="manual-note"
+          label={t.field.note}
           locale={language}
-          required
-          value={form.from}
-          onChange={(e) => setForm(changeWallTime(form, "from", e.target.value))}
+          optional
+          maxLength={500}
+          value={form.note}
+          onChange={(e) => setForm({ ...form, note: e.target.value })}
         />
-        <TextField
-          id="manual-to"
-          type="time"
-          label={t.field.to}
-          locale={language}
-          required
-          value={form.to}
-          onChange={(e) => setForm(changeWallTime(form, "to", e.target.value))}
-        />
-      </div>
-      <TimeCheck
-        id="manual"
-        result={times}
-        chosen={{ from: form.fromOccurrence, to: form.toOccurrence }}
-        onChoose={(field, value) =>
-          setForm({ ...form, [field === "from" ? "fromOccurrence" : "toOccurrence"]: value })
-        }
-      />
-      <ProjectSelect
-        id="manual-project"
-        value={project}
-        placeholder={t.manual.chooseProject}
-        onChange={(value) => setForm({ ...form, project: value })}
-      />
-      <TextField
-        id="manual-note"
-        label={t.field.note}
-        locale={language}
-        optional
-        maxLength={500}
-        value={form.note}
-        onChange={(e) => setForm({ ...form, note: e.target.value })}
-      />
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      {saved ? <Notice tone="ok">{t.manual.saved}</Notice> : null}
-      <Button
-        type="submit"
-        variant="primary"
-        block
-        busy={busy}
-        locale={language}
-        disabled={!project || !times.ok}
-      >
-        {t.manual.save}
-      </Button>
-    </form>
+        {error ? <Notice tone="error">{error}</Notice> : null}
+      </form>
+    </Dialog>
   );
 }

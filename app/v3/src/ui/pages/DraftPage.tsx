@@ -31,7 +31,7 @@ export function DraftPage() {
 
   return (
     <section className="tt-page">
-      <PageHeader title={t.draft.title} description={t.draft.subtitle} />
+      <PageHeader title={t.draft.title} meta={t.draft.subtitle} />
       <DraftCard />
       <article className="ds-card tt-form">
         <h2 className="ds-type-title">{t.draft.check}</h2>

@@ -10,16 +10,24 @@ export function EntryList({
   showPerson,
   onEdit,
   empty,
+  emptyText,
 }: {
   entries: StoredEntry[];
   showPerson: boolean;
   onEdit: (entry: StoredEntry) => void;
   empty: string;
+  /** A line under the empty list's title: what to do. */
+  emptyText?: string;
 }) {
   const { session, canWrite, now, fmt, t } = useApp();
   const names = useNames();
   const policy = session.policy;
-  if (entries.length === 0) return <EmptyState title={empty} icon="clock" headingLevel={3} />;
+  if (entries.length === 0)
+    return (
+      <EmptyState title={empty} icon="clock" headingLevel={3}>
+        {emptyText ? <p>{emptyText}</p> : null}
+      </EmptyState>
+    );
   const days = new Map<string, StoredEntry[]>();
   for (const row of entries) {
     const day = entryDay(row.value, policy);

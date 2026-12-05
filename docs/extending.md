@@ -94,7 +94,7 @@ The look is the package `design-system` of
 a Git dependency on a released tag in `app/v3/package.json`:
 
 ```json
-"design-system": "github:LazurioTemplates/design-system#v2.0.0"
+"design-system": "github:LazurioTemplates/design-system#v3.1.0"
 ```
 
 `bun.lock` records the tag and the `sha512` of what was installed, and

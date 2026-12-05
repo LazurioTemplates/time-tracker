@@ -1,9 +1,9 @@
-import { Button, Nav, Select, Table } from "design-system/react";
+import { Band, BandStat, Button, Icon, Meter, Table } from "design-system/react";
 import { useEffect, useState } from "react";
 import { isoWeek } from "../../domain/calendar.ts";
 import type { Period, Range } from "../../domain/report.ts";
 import { api, type Report } from "../api.ts";
-import { DownloadButton, Notice, Stat } from "../components/common.tsx";
+import { DownloadButton, Notice } from "../components/common.tsx";
 import { DayChart } from "../components/DayChart.tsx";
 import { PageHeader } from "../components/Layout.tsx";
 import { errorText, personLabel, useApp } from "../context.ts";
@@ -15,7 +15,7 @@ import { href } from "../routes.ts";
  * their own; an application admin the whole team or one person.
  */
 export function ReportPage({ period, day }: { period: Period; day: string | null }) {
-  const { session, people, today, version, fmt, t, language } = useApp();
+  const { session, people, today, version, fmt, t } = useApp();
   const admin = session.viewer.role === "admin";
   const [person, setPerson] = useState("");
   const [report, setReport] = useState<Report | null>(null);
@@ -47,7 +47,6 @@ export function ReportPage({ period, day }: { period: Period; day: string | null
     <section className="tt-page">
       <PageHeader
         title={t.report.title}
-        description={admin ? t.report.subtitleAdmin : t.report.subtitleUser}
         actions={
           filter ? (
             <>
@@ -62,15 +61,18 @@ export function ReportPage({ period, day }: { period: Period; day: string | null
         }
       />
       <div className="tt-toolbar">
-        <Nav
-          orientation="horizontal"
-          label={t.report.period}
-          items={(["week", "month"] as const).map((value) => ({
-            href: href({ page: "report", period: value, day: anchor }),
-            label: value === "week" ? t.report.week : t.report.month,
-            current: value === period,
-          }))}
-        />
+        <nav className="ds-chips" aria-label={t.report.period}>
+          {(["week", "month"] as const).map((value) => (
+            <a
+              key={value}
+              className="ds-chip"
+              href={href({ page: "report", period: value, day: anchor })}
+              {...(value === period ? { "aria-current": "page" as const } : {})}
+            >
+              {value === "week" ? t.report.week : t.report.month}
+            </a>
+          ))}
+        </nav>
         {report ? (
           <div className="tt-stepper">
             <Button
@@ -92,48 +94,65 @@ export function ReportPage({ period, day }: { period: Period; day: string | null
         ) : null}
         {admin ? (
           <div className="tt-toolbar__end">
-            <Select
-              id="report-person"
-              label={t.report.person}
-              locale={language}
-              value={person}
-              onChange={(e) => setPerson(e.target.value)}
-              options={[
-                { value: "", label: t.report.team },
-                ...people.map((row) => ({
-                  value: row.person,
-                  label: personLabel(t, row.person, row.name),
-                })),
-              ]}
-            />
+            <div className="ds-field">
+              <label className="ds-visually-hidden" htmlFor="report-person">
+                {t.report.person}
+              </label>
+              <div className="ds-select-wrap">
+                <select
+                  className="ds-select"
+                  id="report-person"
+                  value={person}
+                  onChange={(e) => setPerson(e.target.value)}
+                >
+                  <option value="">{t.report.team}</option>
+                  {people.map((row) => (
+                    <option key={row.person} value={row.person}>
+                      {personLabel(t, row.person, row.name)}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="nav-arrow-down" className="ds-select__chevron" />
+              </div>
+            </div>
           </div>
         ) : null}
       </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {report && summary ? (
         <>
-          <div className="tt-stats tt-stats--4">
-            <Stat
-              label={t.report.total}
-              value={fmt.hours(summary.totalMs)}
-              note={t.entriesCount(summary.entries)}
-            />
-            <Stat
+          <Band label={t.report.title} className="tt-report-band">
+            <div className="tt-report-band__lead">
+              <BandStat
+                lead
+                label={t.report.total}
+                value={fmt.hours(summary.totalMs)}
+                sub={t.entriesCount(summary.entries)}
+              />
+            </div>
+            <BandStat
+              tile
               label={t.report.billable}
               value={fmt.hours(summary.billableMs)}
-              note={
+              sub={
                 summary.totalMs > 0
                   ? t.report.shareOfTime(fmt.percent(summary.billableMs / summary.totalMs))
                   : "–"
               }
             />
-            <Stat label={t.ownWork} value={fmt.hours(summary.ownMs)} note={t.report.ownWorkSub} />
-            <Stat
+            <BandStat
+              tile
+              label={t.ownWork}
+              value={fmt.hours(summary.ownMs)}
+              sub={t.report.ownWorkSub}
+            />
+            <BandStat
+              tile
               label={t.report.missing}
               value={report.missing.reduce((sum, row) => sum + row.days.length, 0)}
-              note={t.report.missingSub}
+              sub={t.report.missingSub}
             />
-          </div>
+          </Band>
           <div className="ds-card">
             <DayChart summary={summary} />
           </div>
@@ -168,15 +187,11 @@ export function ReportPage({ period, day }: { period: Period; day: string | null
                     <td>{row.clientName}</td>
                     <td className="ds-table__num">{fmt.hours(row.ms)}</td>
                     <td>
-                      <span className="tt-share">
-                        <span
-                          className="tt-share__bar"
-                          style={{ width: `${share(row.ms) * 100}%` }}
-                        />
-                        <span className="ds-numeric ds-type-meta">
-                          {fmt.percent(share(row.ms))} %
-                        </span>
-                      </span>
+                      <Meter
+                        value={share(row.ms) * 100}
+                        label={t.report.shareColumn}
+                        text={`${fmt.percent(share(row.ms))} %`}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -233,7 +248,7 @@ export function ReportPage({ period, day }: { period: Period; day: string | null
               </Table>
             ) : null}
             <div className="ds-card tt-form">
-              <h2 className="ds-type-title">{t.report.missingTitle}</h2>
+              <h2 className="ds-section-head__title">{t.report.missingTitle}</h2>
               {report.missing.length === 0 ? (
                 <p className="ds-type-body-sm tt-ok">{t.report.missingNone}</p>
               ) : (

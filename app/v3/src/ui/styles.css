@@ -1,65 +1,40 @@
 /* Time Tracker's own layer over the design system. The package
    `design-system` (design-system/styles.css, imported once in main.tsx) gives
-   the tokens, fonts, base styles and every component; the App draws them with
-   `design-system/react`. This file adds only the App's own layout and the few
-   parts the design system has no component for (the timer, the day list, the
-   chart), in classes that start with `tt-`, with values only from the
-   `--ds-*` tokens; tests/design-system.test.ts refuses a literal colour or a
-   rule on a class of the design system. */
+   the tokens, fonts, base styles, the App frame (`ds-app`) and every
+   component; the App draws them with `design-system/react`. This file adds
+   only the App's own layout and the few parts the design system has no
+   component for (the timer bar, the day list, the chart), in classes that
+   start with `tt-`, with values only from the `--ds-*` tokens;
+   tests/design-system.test.ts refuses a literal colour or a rule on a class
+   of the design system. */
 
 /* ---------- Frame ---------- */
 
-.tt-frame {
+/* The module's stone beside the App's name (app/v3/src/ui/stone.png). */
+.tt-stone {
+  background: url("./stone.png") center / contain no-repeat;
+}
+
+.tt-names {
   display: grid;
-  grid-template-columns: var(--ds-size-sidebar) minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-.tt-side {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-24);
-  height: 100vh;
-  padding: var(--ds-space-20) var(--ds-space-12);
-  border-inline-end: var(--ds-size-border) solid var(--ds-color-line);
-  background: var(--ds-color-surface);
-}
-
-.tt-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-8);
-  padding: 0 var(--ds-space-12);
-  color: var(--ds-color-ink);
-  text-decoration: none;
-}
-
-.tt-brand__name {
-  font-family: var(--ds-type-title-font);
-  font-size: var(--ds-type-title-size);
-  font-weight: var(--ds-type-title-weight);
-  line-height: var(--ds-type-title-leading);
-  letter-spacing: var(--ds-type-title-tracking);
+  min-width: 0;
 }
 
 .tt-account {
   display: grid;
   gap: var(--ds-space-2);
-  margin-top: auto;
-  padding: var(--ds-space-12) var(--ds-space-12) 0;
-  border-top: var(--ds-size-border) solid var(--ds-color-line);
+  min-width: 0;
 }
 
 .tt-account__name {
+  overflow: hidden;
   font-weight: var(--ds-type-label-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tt-main {
-  width: 100%;
-  max-width: var(--ds-size-container);
-  padding: var(--ds-space-32) var(--ds-space-40) var(--ds-space-64);
+  max-width: calc(var(--ds-size-container) + 2 * var(--ds-space-40));
 }
 
 .tt-main:focus {
@@ -80,34 +55,11 @@
   gap: var(--ds-space-20);
 }
 
-.tt-page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--ds-space-16);
-}
-
-.tt-page-head__text {
-  display: grid;
-  gap: var(--ds-space-8);
-}
-
-.tt-page-head__tools,
 .tt-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-8);
-}
-
-.tt-eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.tt-section {
-  margin-top: var(--ds-space-20);
 }
 
 .tt-form {
@@ -130,10 +82,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.tt-row--wide {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-
 .tt-grow {
   flex: 1 1 auto;
 }
@@ -150,77 +98,71 @@
   display: block;
 }
 
+.tt-archived {
+  color: var(--ds-color-ink-muted);
+}
+
 .tt-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--ds-space-16);
+  align-items: center;
+  gap: var(--ds-space-12) var(--ds-space-16);
 }
 
+/* A fixed width keeps a short name clear of the select's chevron. */
 .tt-toolbar__end {
+  width: calc(var(--ds-space-128) * 1.6);
   margin-inline-start: auto;
-  min-width: calc(var(--ds-space-128) * 1.6);
 }
 
-.tt-total {
-  margin: 0;
-}
-
-/* ---------- Numbers ---------- */
-
-.tt-stats {
-  display: grid;
-  gap: var(--ds-space-16);
-}
-
-.tt-stats--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.tt-stats--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.tt-stat {
-  display: grid;
+.tt-row-actions {
+  display: inline-flex;
+  align-items: center;
   gap: var(--ds-space-4);
-  align-content: start;
-}
-
-.tt-stat__value {
-  font-family: var(--ds-type-display-font);
-  font-size: var(--ds-type-display-size);
-  font-weight: var(--ds-type-display-weight);
-  line-height: var(--ds-type-display-leading);
-  letter-spacing: var(--ds-type-display-tracking);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* ---------- Today ---------- */
 
-.tt-today {
+/* The bar that starts the timer: what you do, the project, Start. */
+.tt-timer-bar {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--ds-space-16);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--ds-space-128) * 2)) auto;
+  gap: var(--ds-space-8);
+  align-items: center;
 }
 
-.tt-today__main {
+.tt-timer-note {
+  margin: 0;
+  color: var(--ds-color-ink-muted);
+}
+
+/* The running timer in the deep band: the clock leads, today and the week
+   follow as tiles, Stop sits under the clock. These rules sit on the band's
+   own element, so they name the page too and win whatever order the two
+   style sheets load in. */
+.tt-page .tt-timer {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.tt-timer__lead {
+  gap: var(--ds-space-2);
+}
+
+.tt-timer__note {
+  margin: 0;
+}
+
+.tt-timer__stop {
+  margin-block-start: var(--ds-space-12);
+}
+
+.tt-report-band__lead {
   display: grid;
-  gap: var(--ds-space-16);
 }
 
-.tt-timer--running {
-  box-shadow: inset 0 var(--ds-size-indicator) 0 var(--ds-color-accent);
-}
-
-.tt-stopwatch {
-  margin: var(--ds-space-8) 0 0;
-  font-family: var(--ds-type-mono-font);
-  font-size: var(--ds-type-hero-size);
-  font-weight: var(--ds-type-hero-weight);
-  line-height: var(--ds-type-hero-leading);
+.tt-week {
+  display: grid;
 }
 
 /* ---------- Entries ---------- */
@@ -233,32 +175,32 @@
 
 .tt-days {
   display: grid;
-  gap: var(--ds-space-16);
+  gap: var(--ds-space-12);
 }
 
 .tt-day {
   overflow: hidden;
-  border: var(--ds-size-border) solid var(--ds-color-line);
-  border-radius: var(--ds-radius-lg);
+  border-radius: var(--ds-radius-md);
   background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-ring);
 }
 
 .tt-day__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: var(--ds-space-12) var(--ds-space-16);
+  padding: var(--ds-space-8) var(--ds-space-16);
   background: var(--ds-color-surface-muted);
 }
 
 .tt-day__title {
   margin: 0;
-  font-size: var(--ds-type-body-size);
+  font-size: var(--ds-type-app-label-size);
   font-weight: var(--ds-type-label-weight);
 }
 
 .tt-day__title::first-letter {
-  text-transform: uppercase;
+  text-transform: capitalize;
 }
 
 .tt-day__total,
@@ -275,10 +217,11 @@
 
 .tt-entry {
   display: grid;
-  grid-template-columns: calc(var(--ds-space-96) + var(--ds-space-16)) minmax(0, 1fr) auto auto;
+  grid-template-columns: calc(var(--ds-space-96) + var(--ds-space-8)) minmax(0, 1fr) auto auto;
   gap: var(--ds-space-16);
   align-items: center;
-  padding: var(--ds-space-12) var(--ds-space-16);
+  min-height: var(--ds-size-app-row);
+  padding: var(--ds-space-8) var(--ds-space-16);
   border-top: var(--ds-size-border) solid var(--ds-color-line);
 }
 
@@ -292,8 +235,10 @@
 }
 
 .tt-entry__main {
-  display: grid;
-  gap: var(--ds-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-8);
   min-width: 0;
 }
 
@@ -307,6 +252,7 @@
 }
 
 .tt-entry__note {
+  flex-basis: 100%;
   color: var(--ds-color-ink-muted);
 }
 
@@ -352,13 +298,20 @@
   margin: 0;
 }
 
+.tt-chart__title {
+  font-family: var(--ds-type-app-heading-font);
+  font-size: var(--ds-type-app-heading-size);
+  font-weight: var(--ds-type-app-heading-weight);
+  line-height: var(--ds-type-app-heading-leading);
+}
+
 .tt-bars {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--ds-space-2);
   align-items: end;
-  height: calc(var(--ds-space-128) * 1.8);
+  height: calc(var(--ds-space-128) * 1.6);
   margin-bottom: var(--ds-space-24);
   border-bottom: var(--ds-size-border) solid var(--ds-color-line-strong);
 }
@@ -388,11 +341,7 @@
   width: min(100%, var(--ds-space-40));
   min-height: var(--ds-space-2);
   border-radius: var(--ds-radius-xs) var(--ds-radius-xs) 0 0;
-  background: var(--ds-color-accent);
-}
-
-.tt-bars__column:hover .tt-bars__bar {
-  background: var(--ds-color-accent-strong);
+  background: var(--ds-color-data);
 }
 
 .tt-bars__value,
@@ -434,8 +383,14 @@
   pointer-events: none;
 }
 
-.tt-bars__column:hover .tt-bars__tooltip {
-  display: block;
+@media (hover: hover) and (pointer: fine) {
+  .tt-bars__column:hover .tt-bars__bar {
+    background: var(--ds-color-accent-strong);
+  }
+
+  .tt-bars__column:hover .tt-bars__tooltip {
+    display: block;
+  }
 }
 
 .tt-chart__table summary {
@@ -450,20 +405,6 @@
 
 .tt-share-head {
   width: 30%;
-}
-
-.tt-share {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-8);
-}
-
-.tt-share__bar {
-  display: inline-block;
-  height: var(--ds-space-8);
-  min-width: var(--ds-space-2);
-  border-radius: 0 var(--ds-radius-xs) var(--ds-radius-xs) 0;
-  background: var(--ds-color-accent);
 }
 
 .tt-missing {
@@ -500,8 +441,8 @@
 
 .tt-draft__record {
   padding: var(--ds-space-12);
-  border: var(--ds-size-border) solid var(--ds-color-line);
   border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-ring);
 }
 
 .tt-draft__head {
@@ -555,54 +496,36 @@
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 1023.98px) {
-  .tt-today,
   .tt-report-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tt-stats--4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 767.98px) {
-  .tt-frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tt-side {
-    position: static;
-    height: auto;
-    gap: var(--ds-space-12);
-    padding: var(--ds-space-12);
-    border-inline-end: 0;
-    border-bottom: var(--ds-size-border) solid var(--ds-color-line);
-  }
-
-  .tt-account {
-    display: none;
-  }
-
-  .tt-main {
-    padding: var(--ds-space-20) var(--ds-space-16) var(--ds-space-48);
-  }
-
+  .tt-timer-bar,
   .tt-row--2,
-  .tt-row--3,
-  .tt-row--wide {
+  .tt-row--3 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On a phone the lead figure takes the band's width, the tiles share a row. */
+  .tt-page .tt-timer,
+  .tt-page .tt-report-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tt-timer__lead,
+  .tt-report-band__lead {
+    grid-column: 1 / -1;
   }
 
   .tt-entry {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--ds-space-8);
   }
 
   .tt-entry__time {
     grid-column: 1 / -1;
-  }
-
-  .tt-stopwatch {
-    font-size: var(--ds-type-display-size);
   }
 
   .tt-toolbar__end {

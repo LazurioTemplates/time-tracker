@@ -163,6 +163,28 @@ In a worktree of `<Org>/<slug>-data`, on a branch from `v3`:
   (decision 0231); the Marketplace has no access list of its own. Change
   access only on the person's instruction.
 
+### Getting started with the person
+
+Once the data pull request is merged, Today shows an application admin
+Getting started: the steps of [`getting-started.json`](getting-started.json)
+(clients and projects, the first entry, colleagues), each ticked off by the
+data. Walk the person through the same steps, in their language, one at a
+time, and only as far as they want now:
+
+1. Say what the step needs, from the step's `text`.
+2. Take what you can from the Organization's own sources (its website, the
+   export of its previous time tracking or a list of clients the person
+   uploaded to Files in Lazurio). What you cannot find, ask for with the
+   question tool; never invent a client, a project, a person or their hours.
+3. Prepare the change as a draft of the App, show it, and publish only on the
+   person's word.
+
+Colleagues reach the App through Lazurio's application roles (decision 0231):
+prepare the request for whoever grants them, as in "Last step: access", and
+never change access yourself. The step ticks itself off after a colleague's
+first entry. Afterwards tell the person the sentence of `afterwards` for the
+report at the end of the month.
+
 ## Handoff
 
 Tell the person, with links: the root pull request (slots), the Module pull

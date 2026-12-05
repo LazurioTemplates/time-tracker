@@ -8,7 +8,7 @@ a Module of the
 and a template of the Lazurio Marketplace, published by LazurioTemplates as
 the public upstream `LazurioTemplates/time-tracker` under the MIT license.
 
-![Today: the running timer, time written by hand and the week's entries](docs/screenshots/en/time-tracker-today.webp)
+![Today: the running timer in the deep band, today's and this week's hours and the week's entries](docs/screenshots/en/time-tracker-today.webp)
 
 - **Timers and time by hand.** A person starts a timer on a project and stops
   it, or writes a day, a start and an end. A forgotten timer ends by itself
@@ -50,7 +50,7 @@ are English. Screenshots: [`docs/screenshots/cs/`](docs/screenshots/cs/) and
 | Data | the Organization's own repository `time-tracker-data`, branch `v3`, checked out as `db/` |
 | Shape of the data | Zod schemas in `app/v3/src/domain/`; the JSON Schemas of the data repository are generated from them |
 | Who came | `appAccess` of `@lazurio/module-kit`, read on the server for every request |
-| Look | the package `design-system` of [`LazurioTemplates/design-system`](https://github.com/LazurioTemplates/design-system) at the released tag v2.0.0 (`github:LazurioTemplates/design-system#v2.0.0`): its styles once and its React components |
+| Look | the package `design-system` of [`LazurioTemplates/design-system`](https://github.com/LazurioTemplates/design-system) at the released tag v3.1.0 (`github:LazurioTemplates/design-system#v3.1.0`): its styles once and its React components |
 
 ```text
 app/v3/src/
@@ -91,8 +91,9 @@ LAZURIO_RUNTIME_LISTENER_APP_HOST=127.0.0.1 LAZURIO_RUNTIME_LISTENER_APP_PORT=<f
 the App runs and says that the data is not available yet. `bun run dev:demo`
 serves the fictional example instead, moved to the current weeks and held in
 memory, as a fictional application admin (`--as user` for an application
-user, `--lang en` for English); nothing is read from or written to a
-repository. The screenshots come from it.
+user, `--lang en` for English, `--empty` for the empty start with Getting
+started); nothing is read from or written to a repository. The screenshots
+come from it.
 
 | Script | Does |
 | --- | --- |
