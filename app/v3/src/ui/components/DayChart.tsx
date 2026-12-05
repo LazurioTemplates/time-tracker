@@ -3,7 +3,7 @@ import type { Summary } from "../../domain/report.ts";
 import { useApp } from "../context.ts";
 
 /**
- * Hours per day of the period: one series in the accent colour, bars anchored
+ * Hours per day of the period: one series in the data colour, bars anchored
  * at the baseline with a rounded top, a tooltip on hover, and the same numbers
  * as a table below for the keyboard and screen readers. Days that are no
  * working days have a muted label.
@@ -14,7 +14,7 @@ export function DayChart({ summary }: { summary: Summary }) {
   const week = summary.days.length <= 7;
   return (
     <figure className="tt-chart">
-      <figcaption className="ds-type-title">{t.report.byDay}</figcaption>
+      <figcaption className="tt-chart__title">{t.report.byDay}</figcaption>
       <div className={`tt-bars${week ? " tt-bars--week" : ""}`}>
         {summary.days.map((row) => {
           const label = `${fmt.dayShort(row.day)}: ${fmt.hours(row.ms)}`;

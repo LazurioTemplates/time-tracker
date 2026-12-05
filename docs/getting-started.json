@@ -1,0 +1,52 @@
+{
+  "schema": "time-tracker.getting-started.v1",
+  "about": "The steps that make Time Tracker the Organization's own. The App shows them to an application admin at the top of Today until they are done (app/v3/src/ui/getting-started.ts decides by the data); the agent walks the person through the same steps after an adoption (docs/adoption.md, Handoff).",
+  "steps": [
+    {
+      "id": "projects",
+      "page": "projects",
+      "cs": {
+        "title": "Klienti a projekty",
+        "text": "Na co se čas zapisuje a co se klientům fakturuje.",
+        "action": "Projekty a klienti",
+        "prompt": "Založ v Evidenci času naše klienty a projekty: … (nebo je převezmi z exportu dosavadní evidence, který jsem nahrál do Souborů). U každého projektu uveď, jestli se čas na něm fakturuje, a ukaž mi seznam, než ho uložíš."
+      },
+      "en": {
+        "title": "Clients and projects",
+        "text": "What time goes on and what is invoiced to clients.",
+        "action": "Projects and clients",
+        "prompt": "Create our clients and projects in Time Tracker: … (or take them from the export of our previous time tracking that I uploaded to Files). For each project, say whether its time is invoiced, and show me the list before you save it."
+      }
+    },
+    {
+      "id": "first",
+      "cs": {
+        "title": "První záznam",
+        "text": "Spusťte časovač, nebo zapište čas ručně.",
+        "prompt": "Zapiš mi do Evidence času včera od 9 do 11 hodin na projekt … s popisem …"
+      },
+      "en": {
+        "title": "First entry",
+        "text": "Start the timer, or write the time by hand.",
+        "prompt": "Write yesterday from 9 to 11 on project … in Time Tracker, with the note …"
+      }
+    },
+    {
+      "id": "team",
+      "cs": {
+        "title": "Kolegové",
+        "text": "Přístup pro lidi, kteří budou čas zapisovat. Odškrtne se po prvním záznamu kolegy.",
+        "prompt": "Zařiď, aby tito kolegové měli přístup k Evidenci času jako uživatelé aplikace: … Řekni mi, kdo přístup schválí."
+      },
+      "en": {
+        "title": "Colleagues",
+        "text": "Access for the people who will record their time. Ticked off after a colleague's first entry.",
+        "prompt": "Arrange access to Time Tracker as application users for these colleagues: … Tell me who approves it."
+      }
+    }
+  ],
+  "afterwards": {
+    "cs": "Na konci měsíce stáhnete v Přehledu výkaz hodin po klientech, nebo řeknete agentovi: „Připrav z Evidence času výkaz hodin za minulý měsíc po klientech a projektech k fakturaci.“",
+    "en": "At the end of the month you download the report of hours by client in Overview, or ask your agent: \"Prepare last month's report of hours by client and project from Time Tracker for invoicing.\""
+  }
+}

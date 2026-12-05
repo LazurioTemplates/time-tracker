@@ -1,16 +1,18 @@
-import { Logo, Nav } from "design-system/react";
+import { Alert, Button, PageHeader as DsPageHeader, Nav } from "design-system/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { api } from "../api.ts";
 import { useApp } from "../context.ts";
 import { href, type Route } from "../routes.ts";
 
 /**
- * The App's frame: the Organization's logo and the App's name, the design
- * system's Nav with the current page, who is signed in, and the main column.
- * On a phone the side becomes a bar above the page.
+ * The App's frame in the design system's App look (`ds-app`): the module's
+ * stone with the App's and the Organization's name, the navigation, who is
+ * signed in at the foot, and the page beside it. An application admin sees a
+ * line about unpublished changes above every page but the draft. On a narrow
+ * screen the column becomes a bar above the page.
  */
 export function Layout({ route, children }: { route: Route; children: ReactNode }) {
-  const { session, canWrite, version, t } = useApp();
+  const { session, canWrite, version, t, language } = useApp();
   const admin = session.viewer.role === "admin";
   const [pending, setPending] = useState<number | null>(null);
 
@@ -40,11 +42,14 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
       <a className="ds-skip-link" href="#main-content">
         {t.nav.skip}
       </a>
-      <div className="tt-frame">
-        <div className="tt-side">
-          <a className="tt-brand" href="#/">
-            <Logo size="sm" wordmark={false} />
-            <span className="tt-brand__name">{t.appName}</span>
+      <div className="ds-app">
+        <aside className="ds-app__side">
+          <a className="ds-app__mark" href="#/">
+            <span className="ds-app__mark-image tt-stone" aria-hidden="true" />
+            <span className="tt-names">
+              <span className="ds-app__name">{t.appName}</span>
+              <span className="ds-app__org">{session.organization}</span>
+            </span>
           </a>
           <Nav
             label={t.nav.label}
@@ -58,21 +63,35 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
                 ...(item.route.page === "draft" && pending ? { badge: String(pending) } : {}),
               }))}
           />
-          <div className="tt-account">
-            <span className="tt-account__name">
-              {person ? (person.username ?? t.account.noUsername) : t.account.inside}
-            </span>
-            <span className="ds-type-meta">
-              {session.viewer.role ? t.role[session.viewer.role] : ""}
-            </span>
-            <span className="ds-type-meta">{session.organization}</span>
+          <div className="ds-app__foot">
+            <div className="tt-account">
+              <span className="tt-account__name">
+                {person ? (person.username ?? t.account.noUsername) : t.account.inside}
+              </span>
+              <span className="ds-app__org">
+                {session.viewer.role ? t.role[session.viewer.role] : ""}
+              </span>
+            </div>
           </div>
-        </div>
-        <main className="tt-main" id="main-content" tabIndex={-1}>
+        </aside>
+        <main className="ds-app__main tt-main" id="main-content" tabIndex={-1}>
+          {admin && pending && route.page !== "draft" ? (
+            <Alert
+              inline
+              locale={language}
+              actions={
+                <Button size="sm" href={href({ page: "draft" })}>
+                  {t.nav.review}
+                </Button>
+              }
+            >
+              <p>{t.nav.draftWaiting(pending)}</p>
+            </Alert>
+          ) : null}
           {canWrite || session.viewer.role === null ? null : (
-            <p className="ds-type-body-sm tt-read-only" role="status">
-              {t.readOnly.notice}
-            </p>
+            <Alert tone="warning" live="polite" locale={language}>
+              <p>{t.readOnly.notice}</p>
+            </Alert>
           )}
           {children}
         </main>
@@ -81,26 +100,23 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   );
 }
 
-/** A page's heading: an eyebrow, the title, a line under it and its actions. */
+/** A page's head: the title, one line of state under it and its actions. */
 export function PageHeader({
   title,
-  eyebrow,
-  description,
+  meta,
   actions,
 }: {
   title: string;
-  eyebrow?: string;
-  description?: string;
+  meta?: ReactNode;
   actions?: ReactNode;
 }) {
+  const { language } = useApp();
   return (
-    <header className="tt-page-head">
-      <div className="tt-page-head__text">
-        {eyebrow ? <p className="ds-type-meta tt-eyebrow">{eyebrow}</p> : null}
-        <h1 className="ds-type-display">{title}</h1>
-        {description ? <p className="ds-type-lead">{description}</p> : null}
-      </div>
-      {actions != null ? <div className="tt-page-head__tools">{actions}</div> : null}
-    </header>
+    <DsPageHeader
+      title={title}
+      locale={language}
+      {...(meta != null ? { meta } : {})}
+      {...(actions != null ? { actions } : {})}
+    />
   );
 }

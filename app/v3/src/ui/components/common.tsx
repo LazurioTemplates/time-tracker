@@ -53,12 +53,15 @@ export function ProjectSelect({
   onChange,
   keep,
   placeholder,
+  hideLabel,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   keep?: string | null;
   placeholder?: string;
+  /** The label for screen readers only, in a bar whose fields need none on screen. */
+  hideLabel?: boolean;
 }) {
   const { catalog, t } = useApp();
   const open = (row: Stored<Project>) => !row.value.archived || row.id === keep;
@@ -74,7 +77,7 @@ export function ProjectSelect({
   ].filter((group) => group.projects.length > 0);
   return (
     <div className="ds-field">
-      <label className="ds-field__label" htmlFor={id}>
+      <label className={hideLabel ? "ds-visually-hidden" : "ds-field__label"} htmlFor={id}>
         {t.field.project}
       </label>
       <div className="ds-select-wrap">
@@ -103,25 +106,6 @@ export function ProjectSelect({
         </select>
         <Icon name="nav-arrow-down" className="ds-select__chevron" />
       </div>
-    </div>
-  );
-}
-
-/** A number with its label in a card, as the design system's App screen shows them. */
-export function Stat({
-  label,
-  value,
-  note,
-}: {
-  label: string;
-  value: ReactNode;
-  note?: ReactNode;
-}) {
-  return (
-    <div className="ds-card tt-stat">
-      <span className="ds-type-meta">{label}</span>
-      <span className="tt-stat__value">{value}</span>
-      {note != null ? <span className="ds-type-meta">{note}</span> : null}
     </div>
   );
 }

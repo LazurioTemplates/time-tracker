@@ -47,7 +47,16 @@ export function EntriesPage() {
     <section className="tt-page">
       <PageHeader
         title={t.entries.title}
-        description={admin ? t.entries.subtitleAdmin : t.entries.subtitleUser}
+        meta={
+          entries ? (
+            <>
+              <span className="ds-numeric">{fmt.hours(total)}</span> ·{" "}
+              {t.entriesCount(entries.length)}
+            </>
+          ) : (
+            t.loading
+          )
+        }
         actions={
           <>
             <DownloadButton href={api.exportUrl("entries", filter)}>
@@ -59,7 +68,7 @@ export function EntriesPage() {
           </>
         }
       />
-      <div className="ds-card tt-filters">
+      <div className="tt-filters">
         <TextField
           id="filter-from"
           type="date"
@@ -120,16 +129,6 @@ export function EntriesPage() {
           ]}
         />
       </div>
-      <p className="ds-type-body tt-total">
-        {entries ? (
-          <>
-            <strong className="ds-numeric">{fmt.hours(total)}</strong> ·{" "}
-            {t.entriesCount(entries.length)}
-          </>
-        ) : (
-          t.loading
-        )}
-      </p>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {entries ? (
         <EntryList entries={entries} showPerson={admin} onEdit={edit} empty={t.entries.empty} />
