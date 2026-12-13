@@ -8,6 +8,33 @@ import packageJson from "../package.json";
 const root = resolve(import.meta.dir, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
+function expectIdentity(
+  manifest: { company: string; id: string },
+  runtime: { company: string; module: string; id: string },
+  data: { remote: string; branch: string },
+) {
+  expect(runtime.company).toBe(manifest.company);
+  expect(runtime.module).toBe(manifest.id);
+  expect(data.branch).toBe("v3");
+  if (manifest.company === "REPLACE-WITH-ORG-NAME") {
+    expect(manifest.id).toBe("time-tracker");
+    expect(runtime.id).toBe("replace-with-org-slug-time-tracker-v3");
+    expect(data.remote).toBe("git@github.com:REPLACE-WITH-ORG-NAME/time-tracker-data.git");
+  } else {
+    // The scaffold uses the Organization slug for the App and its GitHub login for data.
+    expect(runtime.company).toMatch(/^[A-Za-z0-9][A-Za-z0-9-]*$/);
+    expect(runtime.module).toMatch(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+    const owner = runtime.company.toLowerCase().replace(/-+/g, "-").replace(/-$/, "");
+    expect(runtime.id).toBe(`${owner}-${runtime.module}-v3`);
+    expect(owner).not.toBe("replace-with-org-slug");
+    expect(typeof data.remote).toBe("string");
+    const remote = /^git@github\.com:([A-Za-z0-9-]+)\/(.+)\.git$/.exec(data.remote);
+    expect(remote?.[1]).toMatch(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/);
+    expect(remote?.[1]).not.toBe("REPLACE-WITH-ORG-NAME");
+    expect(remote?.[2]).toBe(`${runtime.module}-data`);
+  }
+}
+
 function webpSize(path: string): { width: number; height: number } | null {
   const bytes = readFileSync(path);
   const ascii = (from: number, to: number) => bytes.subarray(from, to).toString("latin1");
@@ -56,25 +83,28 @@ describe("the template contract", () => {
     expect(read("CHANGELOG.md")).toContain("## 0.1.0");
   });
 
-  test("the Module and its App, with the Organization as placeholders", () => {
+  test("the Module and its App agree on the template or adopted identity", () => {
     const manifest = JSON.parse(read("lazurio.module.json"));
     expect(manifest).toMatchObject({
       schema_version: "lazurio.module.v1",
-      id: "time-tracker",
-      company: "REPLACE-WITH-ORG-NAME",
       apps: ["app/v3/package.json"],
       default_app: "app/v3/package.json",
     });
     const runtime = packageJson.lazurio.runtime;
-    expect(runtime.id).toBe("replace-with-org-slug-time-tracker-v3");
-    expect(runtime.company).toBe("REPLACE-WITH-ORG-NAME");
+    const data = JSON.parse(read("app/v3/config/data-repository.json"));
+    expectIdentity(manifest, runtime, data);
     // The built version from main: a client build and the App's own server.
     expect(runtime.build_script).toBe("build");
     expect(runtime.build_output).toBe("dist");
     expect(runtime.start_script).toBe("start");
     expect(runtime.listeners[0]?.health.path).toBe("/healthz");
-    expect(read("app/v3/config/data-repository.json")).toContain(
-      "git@github.com:REPLACE-WITH-ORG-NAME/time-tracker-data.git",
+  });
+
+  test("an adoption can use an agreed slug and a separate GitHub login", () => {
+    expectIdentity(
+      { company: "Example", id: "timesheets" },
+      { company: "Example", module: "timesheets", id: "example-timesheets-v3" },
+      { remote: "git@github.com:Example-Org/timesheets-data.git", branch: "v3" },
     );
   });
 
