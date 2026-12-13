@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Check the scaffold identity and data repository name after adoption, including
+  an agreed alternative slug. Keep exact placeholders in the template.
+
 ## 0.5.0 — 2026-12-05
 
 0.5.0 gives Time Tracker Lazurio's own App look from the design system 3.1.0,
