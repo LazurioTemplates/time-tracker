@@ -98,7 +98,8 @@ from ([`adoption.md`](adoption.md)):
   references between records. A test proves it agrees with the Zod schemas;
 - empty `data/clients/`, `data/projects/` and `data/entries/`, the empty
   start;
-- a CI workflow that runs the validator.
+- a CI workflow that runs the validator, and `package.json`, which names only
+  the version of Bun it uses.
 
 `app/v3/seed/cs/` and `app/v3/seed/en/` hold the fictional example records of
 the `sample` start in each language: three clients, five projects (one

@@ -50,7 +50,7 @@ Do all of this live, before showing a plan.
    records the `sample` start takes.
 5. **Compatibility.** The Organization's Environments run a LazurioPlatform
    release that knows `start_script` and `build_output` (v0.1.11 or newer);
-   Bun 1.4.4 is fetched by Lazurio when missing. People who open the App
+   Lazurio provides Bun. People who open the App
    through the Environment's gateway are recognised only where the gateway
    states who came (`appAccess`, decision 0231); until it does, such a visitor
    sees "Lazurio did not say who you are" and nothing else, while the App
@@ -137,7 +137,8 @@ Push the branch and open a pull request in the Module. Do not merge it.
 In a worktree of `<Org>/<slug>-data`, on a branch from `v3`:
 
 - copy `templates/data-repo/` of the release: `schemas/`, `scripts/`,
-  `.github/`, `.gitignore`, `README.md`, `AGENTS.md` and `data/`;
+  `.github/`, `package.json` (the Bun its CI uses), `.gitignore`, `README.md`,
+  `AGENTS.md` and `data/`;
 - in `repository-db.yaml` keep `data_repo` as `lazurio module create` wrote it
   and take `schema`, `layout`, `generated_manifest` and `validate` from the
   template;
