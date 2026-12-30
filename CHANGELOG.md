@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.1 — 2026-12-30
+
 - Check the scaffold identity and data repository name after adoption, including
   an agreed alternative slug. Keep exact placeholders in the template.
 - Bun 1.5.0 instead of 1.4.4, which has a published advisory rated high
