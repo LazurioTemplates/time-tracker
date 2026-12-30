@@ -15,6 +15,8 @@ change as a draft; publishing it makes one commit here.
 The schemas are generated from the Zod schemas of the Module
 (`bun run schema:export` in its `app/v3`); never edit them here. `bun
 scripts/validate.ts` checks every record before each publish and in CI.
+`package.json` names only the version of Bun the CI uses; nothing is installed
+from it.
 
 The time entries are personal data of the people who recorded them: who
 worked when and on what. Keep this repository private and give it only to the

@@ -109,17 +109,15 @@ describe("the template contract", () => {
   });
 
   test("exact versions and the pinned Bun, also in CI", () => {
-    expect(packageJson.packageManager).toBe("bun@1.4.4");
+    expect(packageJson.packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/);
     for (const version of [
       ...Object.values(packageJson.dependencies),
       ...Object.values(packageJson.devDependencies),
     ])
       expect(version).not.toMatch(/^[\^~]|^latest$|\*/);
-    for (const workflow of ["checks.yml", "windows-portability.yml"]) {
-      const text = read(`.github/workflows/${workflow}`);
-      expect(text).toContain("bun-version: 1.4.4");
-      expect(text).toContain("bun run check");
-    }
+    const checks = read(".github/workflows/checks.yml");
+    expect(checks).toContain("bun-version-file: app/v3/package.json");
+    expect(checks).toContain("bun run check");
   });
 
   test("the same Marketplace screens in Czech and English, 1600 px wide", () => {

@@ -4,6 +4,16 @@
 
 - Check the scaffold identity and data repository name after adoption, including
   an agreed alternative slug. Keep exact placeholders in the template.
+- Bun 1.5.0 instead of 1.4.4, which has a published advisory rated high
+  (GHSA-p268-p2w7-qr8x, fixed in 1.4.5). The version stands only in
+  `app/v3/package.json`; the CI reads it from there. The App does not change.
+- The CI runs on Linux only. `.github/workflows/windows-portability.yml` is
+  gone. An Organization that wants its App checked on Windows keeps that
+  workflow as its own.
+- **The data repository** takes two files of `templates/data-repo/` with this
+  release: the new `package.json`, which names Bun 1.5.0 and nothing else, and
+  `.github/workflows/validate.yml`, which reads the version from it. Take them
+  together: the workflow fails without `package.json`.
 
 ## 0.5.0 — 2026-12-05
 
